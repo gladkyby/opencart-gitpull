@@ -1,0 +1,192 @@
+{{ header }}{{ column_left }}
+<style>
+.gitpull-actions .help-block { margin: 6px 0 0; }
+.gitpull-actions .btn { white-space: normal; max-width: 100%; text-align: left; }
+.gitpull-state td { word-break: break-word; }
+.gitpull-state td:first-child { width: 260px; }
+.gitpull-state pre,
+.gitpull-output { margin: 0; white-space: pre-wrap; word-break: break-word; }
+.gitpull-output { max-height: 600px; overflow: auto; }
+@media (max-width: 767px) {
+  .gitpull-state { table-layout: fixed; }
+  .gitpull-state td:first-child { width: 45%; }
+  .gitpull-state td:last-child { width: 55%; }
+  .gitpull-actions .form-inline .form-control,
+  .gitpull-actions .form-inline .btn { width: 100%; margin-bottom: 6px; }
+  .gitpull-actions .form-inline .btn { margin-left: 0; }
+}
+</style>
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="pull-right"><a href="{{ refresh }}" class="btn btn-info" data-toggle="tooltip" title="{{ button_refresh }}"><i class="fa fa-refresh"></i></a> <a href="{{ modification }}" class="btn btn-default"><i class="fa fa-wrench"></i> {{ button_modification }}</a></div>
+      <h1>{{ heading_title }}</h1>
+      <ul class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+        <li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if error_warning %}
+    <div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation-circle"></i> {{ error_warning }}
+      <button type="button" class="close" data-dismiss="alert">&times;</button>
+    </div>
+    {% endif %}
+    {% if success %}
+    <div class="alert alert-success alert-dismissible"><i class="fa fa-check-circle"></i> {{ success }}
+      <button type="button" class="close" data-dismiss="alert">&times;</button>
+    </div>
+    {% endif %}
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <h3 class="panel-title"><i class="fa fa-github"></i> {{ text_panel_state }}</h3>
+      </div>
+      <div class="panel-body">
+        <table class="table table-condensed gitpull-state">
+          <tr><td>{{ text_branch_current }}</td><td>{{ branch|e }}</td></tr>
+          <tr><td>{{ text_commit }}</td><td>{{ commit|e }}</td></tr>
+          <tr><td>{{ text_behind }}</td><td>{{ behind }}</td></tr>
+          <tr><td>{{ text_changes }}</td>
+            <td>{% if changes %}<pre>{% for change in changes %}{{ change|e }}
+{% endfor %}</pre>{% else %}{{ text_no_changes }}{% endif %}</td>
+          </tr>
+          <tr><td>{{ text_stashes }}</td><td>{{ stashes }}</td></tr>
+          <tr><td>{{ text_php_user }}</td><td>{{ php_user|e }}</td></tr>
+        </table>
+        <p style="margin: 0;"><b>{{ text_view }}:</b>
+          {% for item in show %}
+          <a href="{{ item.href }}" class="btn btn-default btn-sm">{{ item.name }}</a>
+          {% endfor %}
+        </p>
+      </div>
+    </div>
+    {% if output %}
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <h3 class="panel-title"><i class="fa fa-terminal"></i> {{ output_title }}</h3>
+      </div>
+      <div class="panel-body"><pre class="gitpull-output">{{ output|e }}</pre></div>
+    </div>
+    {% endif %}
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <h3 class="panel-title"><i class="fa fa-download"></i> {{ text_panel_update }}</h3>
+      </div>
+      <div class="panel-body">
+        <table class="table table-bordered gitpull-actions">
+          <tbody>
+            <tr>
+              <td>
+                <form action="{{ pull }}" method="post">
+                  <button type="submit" class="btn btn-primary"{% if changes %} disabled{% endif %}><i class="fa fa-download"></i> {{ button_pull }}</button>
+                </form>
+                <div class="help-block">{{ help_pull }}</div>
+              </td>
+            </tr>
+            {% if changes %}
+            <tr>
+              <td>
+                <form action="{{ discard }}" method="post" onsubmit="return confirm('{{ text_confirm_discard|e('js') }}');">
+                  <button type="submit" class="btn btn-danger"><i class="fa fa-undo"></i> {{ button_discard }}</button>
+                </form>
+                <div class="help-block">{{ help_discard }}</div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <form action="{{ revert }}" method="post" class="form-inline" onsubmit="return confirm('{{ text_confirm_revert|e('js') }}');">
+                  <select name="file" class="form-control" required>
+                    <option value="">{{ text_select_file }}</option>
+                    {% for file in changed_files %}
+                    <option value="{{ file|e }}">{{ file|e }}</option>
+                    {% endfor %}
+                  </select>
+                  <button type="submit" class="btn btn-warning"><i class="fa fa-file-o"></i> {{ button_revert }}</button>
+                </form>
+                <div class="help-block">{{ help_revert }}</div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <form action="{{ keep }}" method="post" onsubmit="return confirm('{{ text_confirm_keep|e('js') }}');">
+                  <button type="submit" class="btn btn-success"><i class="fa fa-upload"></i> {{ button_keep }}</button>
+                </form>
+                <div class="help-block">{{ help_keep }}</div>
+              </td>
+            </tr>
+            {% endif %}
+            {% if stashes %}
+            <tr>
+              <td>
+                <form action="{{ stash_pop }}" method="post" onsubmit="return confirm('{{ text_confirm_stash_pop|e('js') }}');">
+                  <button type="submit" class="btn btn-default"><i class="fa fa-reply"></i> {{ button_stash_pop }}</button>
+                </form>
+                <div class="help-block">{{ help_stash_pop }}</div>
+              </td>
+            </tr>
+            {% endif %}
+            {% if rollback %}
+            <tr>
+              <td>
+                <form action="{{ reset }}" method="post" onsubmit="return confirm('{{ text_confirm_rollback|e('js') }}');">
+                  <button type="submit" class="btn btn-warning"><i class="fa fa-history"></i> {{ button_rollback }}</button>
+                </form>
+                <div class="help-block">{{ help_rollback }}</div>
+              </td>
+            </tr>
+            {% endif %}
+            {% if branches %}
+            <tr>
+              <td>
+                <form action="{{ checkout }}" method="post" class="form-inline" onsubmit="return confirm('{{ text_confirm_checkout|e('js') }}');">
+                  <select name="branch" class="form-control">
+                    {% for item in branches %}
+                    <option value="{{ item|e }}"{% if item == branch %} selected{% endif %}>{{ item|e }}</option>
+                    {% endfor %}
+                  </select>
+                  <button type="submit" class="btn btn-default"{% if changes %} disabled{% endif %}><i class="fa fa-code-fork"></i> {{ button_checkout }}</button>
+                </form>
+                <div class="help-block">{{ help_checkout }}</div>
+              </td>
+            </tr>
+            {% endif %}
+            <tr>
+              <td>
+                <a href="{{ refresh }}" class="btn btn-info"><i class="fa fa-refresh"></i> {{ button_refresh }}</a>
+                <div class="help-block">{{ help_refresh }}</div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="panel panel-default">
+      <div class="panel-heading">
+        <h3 class="panel-title"><i class="fa fa-wrench"></i> {{ text_panel_service }}</h3>
+      </div>
+      <div class="panel-body">
+        <table class="table table-bordered gitpull-actions">
+          <tbody>
+            <tr>
+              <td>
+                <a href="{{ owner_check }}" class="btn btn-default"><i class="fa fa-search"></i> {{ button_owner_check }}</a>
+                <div class="help-block">{{ help_owner_check }}</div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <form action="{{ owner_fix }}" method="post" onsubmit="return confirm('{{ text_confirm_owner|e('js') }}');">
+                  <button type="submit" class="btn btn-warning"><i class="fa fa-user"></i> {{ button_owner_fix }}</button>
+                </form>
+                <div class="help-block">{{ help_owner_fix }}</div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{{ footer }}
