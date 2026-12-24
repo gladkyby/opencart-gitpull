@@ -162,12 +162,10 @@ class ModelExtensionModuleGitpull extends Model {
 			$dir_catalog = DIR_APPLICATION;
 		}
 
-		$this->load->model('extension/modification');
-		$this->load->model('setting/setting');
-
-		// Maintenance mode на время пересборки (код config, ключ config_maintenance,店铺 0)
+		// Maintenance mode на время пересборки (код config, ключ config_maintenance, store_id 0)
 		$maintenance = $this->config->get('config_maintenance');
-		$this->model_setting_setting->editSettingValue('config', 'config_maintenance', true);
+		$this->editMaintenance(true);
+		$success = false;
 
 		try {
 			$log = array();
@@ -218,7 +216,7 @@ class ModelExtensionModuleGitpull extends Model {
 			}
 
 			// Модификаторы из БД (включённые, по имени)
-			$results = $this->model_extension_modification->getModifications();
+			$results = $this->getModifications();
 
 			foreach ($results as $result) {
 				if ($result['status']) {
@@ -468,11 +466,25 @@ class ModelExtensionModuleGitpull extends Model {
 					fclose($handle);
 				}
 			}
+
+			$success = true;
 		} finally {
-			// Maintenance mode обратно
-			$this->model_setting_setting->editSettingValue('config', 'config_maintenance', $maintenance);
+			// Maintenance mode обратно только при успешной пересборке
+			if ($success) {
+				$this->editMaintenance($maintenance);
+			}
 		}
 
 		return $log;
+	}
+
+	private function getModifications() {
+		$query = $this->db->query("SELECT * FROM `" . DB_PREFIX . "modification` ORDER BY name ASC");
+
+		return $query->rows;
+	}
+
+	private function editMaintenance($value) {
+		$this->db->query("UPDATE " . DB_PREFIX . "setting SET `value` = '" . $this->db->escape($value) . "', serialized = '0' WHERE `code` = 'config' AND `key` = 'config_maintenance' AND store_id = '0'");
 	}
 }
