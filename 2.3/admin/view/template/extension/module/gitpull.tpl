@@ -1,4 +1,5 @@
 <?php echo $header; ?><?php echo $column_left; ?>
+<div id="content">
 <style>
 .gitpull-actions .help-block { margin: 6px 0 0; }
 .gitpull-actions .btn { white-space: normal; max-width: 100%; text-align: left; }
@@ -16,7 +17,6 @@
   .gitpull-actions .form-inline .btn { margin-left: 0; }
 }
 </style>
-<div id="content">
   <div class="page-header">
     <div class="container-fluid">
       <div class="pull-right"><a href="<?php echo $refresh; ?>" class="btn btn-info" data-toggle="tooltip" title="<?php echo $button_refresh; ?>"><i class="fa fa-refresh"></i></a> <a href="<?php echo $modification; ?>" class="btn btn-default"><i class="fa fa-wrench"></i> <?php echo $button_modification; ?></a></div>
